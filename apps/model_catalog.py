@@ -360,7 +360,7 @@ def compatible(
 
     reason_torch = (
         "Chưa có bộ hỗ trợ GPU và không tìm thấy công cụ cài tự động. "
-        "Hãy cập nhật hoặc cài lại đầy đủ bộ CIT Voice Studio mới nhất."
+        "Hãy cập nhật hoặc cài lại đầy đủ bộ ZPS VOICE TTS mới nhất."
     )
     _LY_DO = {
         "torch": reason_torch,
@@ -372,7 +372,7 @@ def compatible(
             "hoặc Supertonic 3 cho tiếng nước ngoài."
             if sys.platform == "darwin" else
             "Không tìm thấy công cụ cài bộ tách âm cho Kokoro. "
-            "Hãy cập nhật hoặc cài lại đầy đủ bộ CIT Voice Studio mới nhất."
+            "Hãy cập nhật hoặc cài lại đầy đủ bộ ZPS VOICE TTS mới nhất."
         ),
     }
 

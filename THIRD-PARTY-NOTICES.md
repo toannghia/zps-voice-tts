@@ -1,6 +1,6 @@
-# Thông báo phần mềm bên thứ ba - CIT Voice Studio
+# Thông báo phần mềm bên thứ ba - ZPS VOICE TTS
 
-CIT Voice Studio dùng các thành phần mã nguồn mở dưới đây. Mỗi thành phần giữ nguyên
+ZPS VOICE TTS dùng các thành phần mã nguồn mở dưới đây. Mỗi thành phần giữ nguyên
 bản quyền và giấy phép của tác giả. Ghi công cho VieNeu-TTS, và các thành phần chỉ tải
 về máy khi người dùng bấm (hỗ trợ GPU, mô hình tải thêm), nằm trong file `NOTICE`.
 
@@ -47,4 +47,4 @@ sách đầy đủ và giấy phép từng gói ghi trong `NOTICE`.
 ISC, PSF, MPL-2.0 và SIL Open Font License 1.1, tiêu biểu: Python, NumPy, SciPy,
 ONNX Runtime, Hugging Face Hub, FastAPI, Uvicorn, pywebview, pythonnet, OpenSSL,
 PyInstaller (bộ khởi động GPL-2.0 kèm ngoại lệ cho phép phân phối), React, Radix UI,
-Lucide, Tailwind CSS, phông chữ Inter và Be Vietnam Pro. Bản quyền thuộc tác giả của từng thư viện.
+Lucide, Tailwind CSS, phông chữ Montserrat (SIL Open Font License 1.1). Bản quyền thuộc tác giả của từng thư viện.

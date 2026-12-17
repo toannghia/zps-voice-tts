@@ -1,50 +1,103 @@
-"""Ve logo CIT Voice Studio: nen bo goc gradient emerald, chu CIT + song am."""
+"""Sinh bo tai san thuong hieu ZPS tu file logo goc (Brand Book ZPS v1.2, muc 29-31).
+
+Nguon: assets/brand/zps-symbols-source.png - ba hexagon Z (Navy) P (Teal) S (Green),
+nen trong suot, lay tu bo nhan dien chinh thuc. Khong ve lai logo: chi cat, can le,
+doi kich thuoc va tao ban don sac trang (dung tren nen Navy / che do toi).
+
+Ket qua:
+  assets/brand/zps-mark.png          Logo Mark (3 hexagon) - nen sang
+  assets/brand/zps-mark-white.png    Logo Mark don sac trang - nen Navy / anh / che do toi
+  assets/brand/zps-icon.png          Icon Mark (hexagon Z) 1024x1024
+  assets/icons/*                     icon app: png, .ico (Windows), .icns (macOS)
+  app-desktop/zps-voice-app/public/favicon.ico
+  app-desktop/zps-voice-app/src/assets/brand/*.png   anh dung trong giao dien
+
+Chay: python assets/brand/make_logo.py   (can Pillow; .icns can iconutil cua macOS)
+"""
+from pathlib import Path
+import shutil
+import subprocess
 import sys
-from PIL import Image, ImageDraw, ImageFont
+import tempfile
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "cit-logo.png"
-S = 1024
-K = 4  # supersample cho canh min
-W = S * K
+from PIL import Image
 
-def lerp(a, b, t):
-    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+ROOT = Path(__file__).resolve().parents[2]
+BRAND = ROOT / "assets" / "brand"
+ICONS = ROOT / "assets" / "icons"
+WEB = ROOT / "app-desktop" / "zps-voice-app"
+WEB_BRAND = WEB / "src" / "assets" / "brand"
 
-top, bot = (16, 185, 129), (13, 116, 144)  # emerald-500 -> teal/cyan dam
-grad = Image.new("RGB", (W, W))
-gd = ImageDraw.Draw(grad)
-for y in range(W):
-    gd.line([(0, y), (W, y)], fill=lerp(top, bot, y / (W - 1)))
+# Ba hexagon trong anh goc nam o ba dai cot nay (do bang alpha cua anh nguon).
+Z_COLUMNS = (68, 433)
 
-mask = Image.new("L", (W, W), 0)
-margin = 40 * K
-ImageDraw.Draw(mask).rounded_rectangle(
-    [margin, margin, W - margin, W - margin], radius=220 * K, fill=255)
 
-img = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-img.paste(grad, (0, 0), mask)
-d = ImageDraw.Draw(img)
+def _trim(img: Image.Image) -> Image.Image:
+    return img.crop(img.split()[3].getbbox())
 
-# Chu CIT
-font = ImageFont.truetype("C:/Windows/Fonts/seguibl.ttf", 330 * K)
-text = "CIT"
-bbox = d.textbbox((0, 0), text, font=font)
-tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-tx = (W - tw) / 2 - bbox[0]
-ty = 250 * K - bbox[1]
-d.text((tx, ty), text, font=font, fill="white")
 
-# Song am: cac thanh bo tron, cao dan vao giua
-heights = [70, 140, 230, 300, 230, 140, 70]
-bar_w, gap = 56 * K, 34 * K
-total = len(heights) * bar_w + (len(heights) - 1) * gap
-x = (W - total) / 2
-cy = 740 * K
-for h in heights:
-    h *= K
-    d.rounded_rectangle([x, cy - h / 2, x + bar_w, cy + h / 2],
-                        radius=bar_w / 2, fill=(255, 255, 255, 235))
-    x += bar_w + gap
+def _white(img: Image.Image) -> Image.Image:
+    """Ban don sac trang: hexagon trang, chu cai duc thung (lo nen phia sau)."""
+    out = Image.new("RGBA", img.size, (255, 255, 255, 0))
+    px, dst = img.load(), out.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            # Chu cai trong logo la trang: cang trang thi cang trong suot.
+            whiteness = max(0.0, min(1.0, (min(r, g, b) - 110) / 130))
+            dst[x, y] = (255, 255, 255, round(a * (1 - whiteness)))
+    return out
 
-img.resize((S, S), Image.LANCZOS).save(OUT)
-print("ok", OUT)
+
+def _square(img: Image.Image, size: int, fill: float) -> Image.Image:
+    """Dat anh vao o vuong trong suot, canh lon nhat chiem `fill` cua o."""
+    scale = size * fill / max(img.size)
+    w, h = round(img.width * scale), round(img.height * scale)
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    canvas.alpha_composite(img.resize((w, h), Image.Resampling.LANCZOS), ((size - w) // 2, (size - h) // 2))
+    return canvas
+
+
+def _resize_h(img: Image.Image, height: int) -> Image.Image:
+    return img.resize((round(img.width * height / img.height), height), Image.Resampling.LANCZOS)
+
+
+def main() -> None:
+    src = Image.open(BRAND / "zps-symbols-source.png").convert("RGBA")
+    mark = _trim(src)
+    mark_white = _white(mark)
+    z = _trim(src.crop((Z_COLUMNS[0], 0, Z_COLUMNS[1], src.height)))
+
+    _resize_h(mark, 256).save(BRAND / "zps-mark.png", optimize=True)
+    _resize_h(mark_white, 256).save(BRAND / "zps-mark-white.png", optimize=True)
+    icon = _square(z, 1024, 0.9)
+    icon.save(BRAND / "zps-icon.png", optimize=True)
+
+    ICONS.mkdir(exist_ok=True)
+    for name, size in (("32x32", 32), ("64x64", 64), ("128x128", 128), ("128x128@2x", 256), ("icon", 512)):
+        icon.resize((size, size), Image.Resampling.LANCZOS).save(ICONS / f"{name}.png", optimize=True)
+    ico_sizes = [(s, s) for s in (16, 24, 32, 48, 64, 128, 256)]
+    icon.save(ICONS / "icon.ico", sizes=ico_sizes)
+    icon.save(WEB / "public" / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+
+    if shutil.which("iconutil"):
+        with tempfile.TemporaryDirectory() as tmp:
+            iconset = Path(tmp) / "icon.iconset"
+            iconset.mkdir()
+            for s in (16, 32, 128, 256, 512):
+                icon.resize((s, s), Image.Resampling.LANCZOS).save(iconset / f"icon_{s}x{s}.png")
+                icon.resize((s * 2, s * 2), Image.Resampling.LANCZOS).save(iconset / f"icon_{s}x{s}@2x.png")
+            subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(ICONS / "icon.icns")], check=True)
+    else:
+        print("Bo qua icon.icns: khong co iconutil (chi co tren macOS).", file=sys.stderr)
+
+    WEB_BRAND.mkdir(parents=True, exist_ok=True)
+    _resize_h(mark, 96).save(WEB_BRAND / "zps-mark.png", optimize=True)
+    _resize_h(mark_white, 96).save(WEB_BRAND / "zps-mark-white.png", optimize=True)
+    _square(z, 160, 1.0).save(WEB_BRAND / "zps-icon.png", optimize=True)
+    _square(_white(z), 160, 1.0).save(WEB_BRAND / "zps-icon-white.png", optimize=True)
+    print("ok")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,5 @@
 """
-CIT Voice Studio - Comprehensive Backend API Server (FastAPI + VieNeu-TTS)
+ZPS VOICE TTS - Comprehensive Backend API Server (FastAPI + VieNeu-TTS)
 ==========================================================================
 Cung cấp toàn bộ các API tính năng tương đương bản Web Studio (Gradio UI):
 - TTS Streaming thời gian thực (WAV 48kHz)
@@ -76,9 +76,9 @@ _mime_fixed = fix_web_mime_types()
 # đầu tiên trong tiến trình, ở bất cứ đâu (kể cả trong `vieneu`).
 from apps.gpu_installer import activate_gpu_venv, run_gpu_selftest
 activate_gpu_venv()
-if os.getenv("CIT_GPU_SELFTEST") == "1":
+if os.getenv("ZPS_GPU_SELFTEST") == "1":
     run_gpu_selftest()
-if os.getenv("CIT_KOKORO_SELFTEST") == "1":
+if os.getenv("ZPS_KOKORO_SELFTEST") == "1":
     from apps.kokoro_installer import run_selftest as run_kokoro_selftest
     run_kokoro_selftest()
 
@@ -91,7 +91,7 @@ SAMPLE_RATE = 48_000
 DOCS_DESCRIPTION = """
 ### 🤖 Tài Liệu Kết Nối Cho AI Agent & Lập Trình Viên
 
-CIT Voice Studio tạo giọng nói trên máy người dùng. API công khai gồm:
+**ZPS VOICE TTS** (ZPS · Zero Point Systems) tạo giọng nói trên máy người dùng. API công khai gồm:
 - **Tạo audio WAV/MP3**, luồng WAV PCM16 và audio kèm phụ đề SRT.
 - **Mô hình đang chạy**: VieNeu v3 Turbo (48 kHz), v3 Nano (24 kHz), Supertonic 3 (44,1 kHz, 31 ngôn ngữ) hoặc Kokoro (24 kHz, 8 ngôn ngữ, không có tiếng Việt). Kiểm tra `/health`, lấy giọng từ `/voices`; không gắn cứng giọng hay tần số.
 - **Dùng giọng nhân bản đã lưu** qua `voice_id`. Tạo giọng ở tab **Nhân bản giọng** bằng micro hoặc file âm thanh kèm cam kết quyền sử dụng; giọng và cam kết chỉ lưu trên máy. Không có API nhân bản công khai từ file (`/api/tts/clone` đã bỏ). Supertonic 3 và Kokoro chỉ có giọng sẵn.
@@ -103,13 +103,13 @@ Chỉ gửi yêu cầu tạo giọng khi `/health` trả `status: "ok"`. `/strea
 🔑 **Gọi từ máy khác** (khi đã bật trong Cài đặt của ứng dụng): gửi kèm header `X-API-Key: <khoá>`. Gọi từ chính máy này thì không cần khoá.
 
 ---
-📥 **[Tải xuống file cit-voice-studio.md](/cit-voice-studio.md?download=1)** *(Tải trực tiếp file về máy để nạp vào Cursor, Claude, ChatGPT, AutoGen...)*  
-📄 **[Xem trực tiếp tài liệu Markdown (/cit-voice-studio.md)](/cit-voice-studio.md)** *(Mở đọc và sao chép trực tiếp trên trình duyệt)*  
+📥 **[Tải xuống file zps-voice-tts.md](/zps-voice-tts.md?download=1)** *(Tải trực tiếp file về máy để nạp vào Cursor, Claude, ChatGPT, AutoGen...)*  
+📄 **[Xem trực tiếp tài liệu Markdown (/zps-voice-tts.md)](/zps-voice-tts.md)** *(Mở đọc và sao chép trực tiếp trên trình duyệt)*  
 📋 **[Đặc tả OpenAPI JSON chuẩn (/openapi.json)](/openapi.json)**
 """
 
 app = FastAPI(
-    title="CIT Voice Studio TTS API",
+    title="ZPS VOICE TTS API",
     version=APP_VERSION,
     description=DOCS_DESCRIPTION,
 )
@@ -141,26 +141,35 @@ app.include_router(terms.router, include_in_schema=False)
 from apps import ui_prefs
 app.include_router(ui_prefs.router, include_in_schema=False)
 
-@app.get("/cit-voice-studio.md", response_class=FileResponse, tags=["Documentation"])
-async def get_cit_voice_studio_doc(download: bool = False):
-    """Tải xuống hoặc đọc file Markdown cit-voice-studio.md hướng dẫn kết nối API cho AI Agent."""
+DOC_FILE = "zps-voice-tts.md"
+
+
+@app.get("/zps-voice-tts.md", response_class=FileResponse, tags=["Documentation"])
+async def get_api_doc(download: bool = False):
+    """Tải xuống hoặc đọc file Markdown zps-voice-tts.md hướng dẫn kết nối API cho AI Agent."""
     from apps.runtime_paths import app_root
     # Bản đóng gói: cạnh file chạy, rồi trong gói (--add-data). Mã nguồn: docs/.
-    candidates = (app_root() / "cit-voice-studio.md", ROOT_DIR / "cit-voice-studio.md",
-                  ROOT_DIR / "docs" / "cit-voice-studio.md")
+    candidates = (app_root() / DOC_FILE, ROOT_DIR / DOC_FILE, ROOT_DIR / "docs" / DOC_FILE)
     doc_path = next((p for p in candidates if p.exists()), candidates[-1])
     if not doc_path.exists():
-        raise HTTPException(status_code=404, detail="File cit-voice-studio.md không tồn tại.")
+        raise HTTPException(status_code=404, detail=f"File {DOC_FILE} không tồn tại.")
     disposition = "attachment" if download else "inline"
     return FileResponse(
         str(doc_path),
         media_type="text/markdown; charset=utf-8",
-        filename="cit-voice-studio.md",
+        filename=DOC_FILE,
         headers={
-            "Content-Disposition": f'{disposition}; filename="cit-voice-studio.md"',
+            "Content-Disposition": f'{disposition}; filename="{DOC_FILE}"',
             "Access-Control-Allow-Origin": "*",
         },
     )
+
+
+# Đường dẫn cũ (trước khi đổi tên): giữ để script/agent đã tích hợp không hỏng,
+# không liệt kê trong /docs.
+@app.get("/cit-voice-studio.md", response_class=FileResponse, include_in_schema=False)
+async def get_api_doc_legacy(download: bool = False):
+    return await get_api_doc(download)
 
 # Enable CORS for desktop app & local web clients
 app.add_middleware(
@@ -188,7 +197,7 @@ current_model_info = {
 }
 model_lock = threading.Lock()
 
-DIST_DIR = ROOT_DIR / "app-desktop" / "cit-voice-app" / "dist"
+DIST_DIR = ROOT_DIR / "app-desktop" / "zps-voice-app" / "dist"
 
 # Mount static assets if modern frontend build exists
 if (DIST_DIR / "assets").exists():
@@ -251,7 +260,7 @@ def _custom_voices_path() -> Path:
     if _is_writable(d):
         return d / filename
     base = os.getenv("LOCALAPPDATA") or str(Path.home())
-    p = Path(base) / "CitVoiceStudio" / filename
+    p = Path(base) / "ZpsVoiceTts" / filename
     p.parent.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -285,9 +294,9 @@ def _load_kokoro(gpu: bool = False):
             "Chưa cài bộ tách âm cho Kokoro. Mở Cài đặt và bấm Tải về ở mô hình Kokoro "
             "để ứng dụng tự cài."
         )
-    # Máy dev không có GPU: CIT_KOKORO_TORCH_DEVICE=cpu chạy đúng đường PyTorch trên
+    # Máy dev không có GPU: ZPS_KOKORO_TORCH_DEVICE=cpu chạy đúng đường PyTorch trên
     # CPU để thử trọn luồng (tải, nạp, đọc) - chậm, chỉ để kiểm tra.
-    device = os.getenv("CIT_KOKORO_TORCH_DEVICE", "cuda")
+    device = os.getenv("ZPS_KOKORO_TORCH_DEVICE", "cuda")
     if gpu and device == "cuda" and not cuda_is_available():
         raise RuntimeError(
             "Không tìm thấy GPU NVIDIA dùng được, hoặc PyTorch/CUDA chưa nạp xong. "
@@ -305,7 +314,7 @@ def _load_kokoro(gpu: bool = False):
         raise RuntimeError(
             "Chưa tải mô hình Kokoro. Mở Cài đặt và bấm Tải về ở mô hình Kokoro."
         ) from e
-    cache = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "CitVoiceStudio" / "kokoro"
+    cache = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "ZpsVoiceTts" / "kokoro"
     return KokoroTTS(model_path, Path(heart).parent, cache_dir=cache,
                      languages=kokoro_installer.ready_languages(),
                      torch_config=config, device=device)
@@ -420,7 +429,7 @@ def load_model_instance(model_name: str = "VieNeu-TTS-v3-Turbo (int8)", device: 
 
 
 def _last_model_path() -> Path:
-    return Path(os.getenv("LOCALAPPDATA") or Path.home()) / "CitVoiceStudio" / "last-model.json"
+    return Path(os.getenv("LOCALAPPDATA") or Path.home()) / "ZpsVoiceTts" / "last-model.json"
 
 
 def _remember_model(model_id: str) -> None:
@@ -466,7 +475,7 @@ def _friendly_load_error(e: BaseException) -> str:
             )
         return (
             "Chưa có bộ hỗ trợ GPU và không tìm thấy công cụ cài tự động. "
-            "Hãy cập nhật hoặc cài lại đầy đủ bộ CIT Voice Studio mới nhất."
+            "Hãy cập nhật hoặc cài lại đầy đủ bộ ZPS VOICE TTS mới nhất."
         )
 
     if "onnxruntime" in msg or "dll load failed" in msg:
@@ -541,10 +550,10 @@ def _startup_load() -> None:
 #
 # Giờ server mở cổng ngay, /health báo "loading", giao diện hiện màn hình chờ thật.
 model_status: Dict[str, str] = {"state": "loading", "message": "Đang khởi động..."}
-# Test đặt CIT_SKIP_MODEL_AUTOLOAD=1 (tests/conftest.py): thread này nạp model THẬT
+# Test đặt ZPS_SKIP_MODEL_AUTOLOAD=1 (tests/conftest.py): thread này nạp model THẬT
 # và gán đè biến `vieneu` mà test đã mock - xong giữa chừng một test là test hỏng
 # chập chờn; máy chưa có cache còn tải ~300 MB.
-if os.getenv("CIT_SKIP_MODEL_AUTOLOAD") != "1":
+if os.getenv("ZPS_SKIP_MODEL_AUTOLOAD") != "1":
     threading.Thread(target=_startup_load, name="model-loader", daemon=True).start()
 
 
@@ -638,7 +647,7 @@ def _require_language(text: str) -> None:
         raise HTTPException(
             status_code=400,
             detail="Mô hình đang dùng (Kokoro) không đọc được tiếng Việt. Hãy chuyển sang "
-                   "VieNeu-TTS v3 Turbo trong Cài đặt của CIT Voice Studio.",
+                   "VieNeu-TTS v3 Turbo trong Cài đặt của ZPS VOICE TTS.",
         )
 
 
@@ -871,12 +880,12 @@ def _synthesize_with_cues(text: str, sr: int, infer_one, speed: float = 1.0, use
 async def ui():
     if (DIST_DIR / "index.html").exists():
         return FileResponse(DIST_DIR / "index.html", media_type="text/html")
-    return Response("CIT Voice Studio UI not found. Build the frontend first.", status_code=404, media_type="text/plain")
+    return Response("ZPS VOICE TTS UI not found. Build the frontend first.", status_code=404, media_type="text/plain")
 
 
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
-    # Logo CIT: Vite chép public/favicon.ico vào dist/, mà chỉ /assets được mount nên phải trả tay.
+    # Logo ZPS: Vite chép public/favicon.ico vào dist/, mà chỉ /assets được mount nên phải trả tay.
     ico = DIST_DIR / "favicon.ico"
     if ico.exists():
         return FileResponse(ico, media_type="image/x-icon")
@@ -1675,7 +1684,7 @@ async def remove_custom_voice(name: str):
 # Nghe thử giọng trước khi chọn
 # -------------------------------------------------------------
 VOICE_PREVIEW_TEXT = (
-    "Xin chào, đây là giọng đọc mẫu của CIT Voice Studio. "
+    "Xin chào, đây là giọng đọc mẫu của ZPS Voice TTS. "
     "Chúc bạn một ngày làm việc thật hiệu quả."
 )
 
@@ -1704,7 +1713,7 @@ def _preview_text(language: Optional[str] = None, voice_id: Optional[str] = None
 
 
 def voice_preview_dir() -> Path:
-    return Path(os.getenv("LOCALAPPDATA") or Path.home()) / "CitVoiceStudio" / "voice_previews"
+    return Path(os.getenv("LOCALAPPDATA") or Path.home()) / "ZpsVoiceTts" / "voice_previews"
 
 
 def _voice_fingerprint(voice_id: str) -> str:
@@ -1899,8 +1908,11 @@ async def generate_conversation(req: ConversationReq):
 # Document & PDF Text Extraction
 # -------------------------------------------------------------
 @app.post("/api/pdf/extract", include_in_schema=False)
-async def extract_pdf_text(file: UploadFile = File(...)):
-    """Trích xuất nội dung văn bản từ file PDF, Word (.docx) hoặc TXT."""
+async def extract_pdf_text(
+    file: UploadFile = File(...),
+    strip_headers: bool = Form(True),
+):
+    """Trích xuất nội dung văn bản từ file PDF, Word (.docx), EPUB (.epub) hoặc TXT."""
     filename = file.filename or ""
     content = await file.read()
     ext = Path(filename).suffix.lower()
@@ -1922,6 +1934,36 @@ async def extract_pdf_text(file: UploadFile = File(...)):
         if not text.strip():
             raise HTTPException(status_code=400, detail="File .docx không có chữ để đọc.")
         return {"text": text, "page_count": page_count, "pages": [text], "filename": filename}
+
+    if ext == ".epub":
+        from vieneu_utils.epub_extract import EpubError, extract_epub
+        from vieneu_utils.page_cleanup import strip_page_headers
+        try:
+            text, chapters = extract_epub(content)
+        except EpubError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        removed_headers = 0
+        if strip_headers and len(chapters) >= 3:
+            cleaned_texts, removed_headers = strip_page_headers(
+                [ch["text"] for ch in chapters],
+                allow_digit_norm=False,
+            )
+            chapters = [
+                {"title": ch["title"], "text": ctext}
+                for ch, ctext in zip(chapters, cleaned_texts)
+                if ctext.strip()
+            ]
+            text = "\n\n".join(ch["text"] for ch in chapters)
+        if not text.strip():
+            raise HTTPException(status_code=400, detail="File .epub không có chữ để đọc.")
+        return {
+            "text": text,
+            "page_count": len(chapters),
+            "pages": [ch["text"] for ch in chapters],
+            "chapters": chapters,
+            "removed_headers": removed_headers,
+            "filename": filename,
+        }
 
     if ext == ".txt":
         try:
@@ -1946,11 +1988,17 @@ async def extract_pdf_text(file: UploadFile = File(...)):
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"Không thể giải mã PDF: {e}")
 
+    removed_headers = 0
+    if strip_headers and len(pages_text) >= 2:
+        from vieneu_utils.page_cleanup import strip_page_headers
+        pages_text, removed_headers = strip_page_headers(pages_text, allow_digit_norm=True)
+
     full_text = "\n\n".join([p.strip() for p in pages_text if p.strip()])
     return {
         "text": full_text,
         "page_count": len(pages_text),
         "pages": pages_text,
+        "removed_headers": removed_headers,
         "filename": filename,
     }
 

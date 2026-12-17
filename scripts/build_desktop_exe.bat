@@ -1,17 +1,17 @@
 @echo off
 setlocal enabledelayedexpansion
-title Build CIT Voice Studio Standalone Desktop App (.exe)
+title Build ZPS VOICE TTS Standalone Desktop App (.exe)
 cd /d "%~dp0.."
 
 echo ================================================================
-echo       DONG GOI CIT VOICE STUDIO THANH FILE DESKTOP .EXE
-echo       Tac gia: Cuong IT (https://me.cuongit.net)
+echo       DONG GOI ZPS VOICE TTS THANH FILE DESKTOP .EXE
+echo       Phat trien: ZPS - Zero Point Systems (https://zps.vn)
 echo ================================================================
 echo.
 
 :: 1. Build giao dien React moi nhat
 echo [+] Buoc 1/3: Dang build giao dien React Frontend...
-cd app-desktop\cit-voice-app
+cd app-desktop\zps-voice-app
 call npm run build
 if %errorlevel% neq 0 (
     echo [ERROR] Build Frontend that bai!
@@ -43,9 +43,9 @@ if %errorlevel% neq 0 (
 )
 
 :: Kem cong cu nho gon; torch/CUDA chi tai khi nguoi dung chon GPU.
-set "CIT_UV_EXE="
-for /f "delims=" %%U in ('where uv.exe') do if not defined CIT_UV_EXE set "CIT_UV_EXE=%%U"
-if not defined CIT_UV_EXE (
+set "ZPS_UV_EXE="
+for /f "delims=" %%U in ('where uv.exe') do if not defined ZPS_UV_EXE set "ZPS_UV_EXE=%%U"
+if not defined ZPS_UV_EXE (
     echo [ERROR] Khong tim thay uv.exe de dong goi bo cai GPU.
     exit /b 1
 )
@@ -58,14 +58,14 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 echo.
-echo [+] Buoc 3/3: Dang tien hanh dong goi thanh thu muc dist/CIT-Voice-Studio...
+echo [+] Buoc 3/3: Dang tien hanh dong goi thanh thu muc dist/ZPS-Voice-TTS...
 
 :: Dong ung dung neu dang chay de tranh bi lock file
-taskkill /f /im CIT-Voice-Studio.exe >nul 2>&1
+taskkill /f /im ZPS-Voice-TTS.exe >nul 2>&1
 
 :: Don dep va tao truoc thu muc build de tranh loi FileNotFoundError
 if exist "build" rmdir /s /q "build" >nul 2>&1
-if not exist "build\CIT-Voice-Studio" mkdir "build\CIT-Voice-Studio"
+if not exist "build\ZPS-Voice-TTS" mkdir "build\ZPS-Voice-TTS"
 
 :: LUU Y ve danh sach --collect-all duoi day:
 ::  - pythonnet: hook mac dinh cua PyInstaller CHI gom Python.Runtime.dll (1/99 file),
@@ -80,15 +80,15 @@ if not exist "build\CIT-Voice-Studio" mkdir "build\CIT-Voice-Studio"
 :: goc tren truoc khi cua so chinh hien. Manifest nay THAY ban mac dinh cua PyInstaller,
 :: nen giu supportedOS + longPathAware trong do.
 ".venv\Scripts\pyinstaller.exe" --clean --noconfirm --onedir --windowed ^
-    --name "CIT-Voice-Studio" ^
+    --name "ZPS-Voice-TTS" ^
     --paths "src" ^
-    --add-binary "%CIT_UV_EXE%;tools" ^
+    --add-binary "%ZPS_UV_EXE%;tools" ^
     --exclude-module "torch" ^
     --exclude-module "torchaudio" ^
     --exclude-module "transformers" ^
-    --add-data "docs\cit-voice-studio.md;." ^
+    --add-data "docs\zps-voice-tts.md;." ^
     --add-data "DIEU-KHOAN.md;." ^
-    --add-data "app-desktop/cit-voice-app/dist;app-desktop/cit-voice-app/dist" ^
+    --add-data "app-desktop/zps-voice-app/dist;app-desktop/zps-voice-app/dist" ^
     --collect-all "onnxruntime" ^
     --collect-all "sea_g2p" ^
     --collect-all "soundfile" ^
@@ -143,7 +143,7 @@ if %errorlevel% neq 0 (
 if exist "models\hf_cache" (
     echo.
     echo [+] Dang chep mo hinh VieNeu-TTS-v3-Turbo int8 vao ban dong goi...
-    ".venv\Scripts\python.exe" scripts\copy_release_models.py "dist\CIT-Voice-Studio\models"
+    ".venv\Scripts\python.exe" scripts\copy_release_models.py "dist\ZPS-Voice-TTS\models"
     if !errorlevel! neq 0 (
         echo [ERROR] Chep mo hinh that bai.
         if not "%1"=="--no-pause" pause
@@ -158,36 +158,36 @@ if exist "models\hf_cache" (
 :: 4b. Chep cong cu chan doan sang canh .exe
 ::     Ban --windowed khong co console, nen khi may khach loi thi day la cach duy
 ::     nhat lay duoc thong tin ve.
-copy /y "packaging\windows\chan-doan.bat" "dist\CIT-Voice-Studio\" >nul 2>&1
-copy /y "packaging\windows\chan-doan.ps1" "dist\CIT-Voice-Studio\" >nul 2>&1
+copy /y "packaging\windows\chan-doan.bat" "dist\ZPS-Voice-TTS\" >nul 2>&1
+copy /y "packaging\windows\chan-doan.ps1" "dist\ZPS-Voice-TTS\" >nul 2>&1
 :: Apache 2.0 buoc kem ban LICENSE khi PHAT HANH LAI, ke ca phat hanh dang nhi
 :: phan (dieu 4a). NOTICE ghi cong tac gia goc VieNeu-TTS (dieu 4d).
-copy /y "LICENSE" "dist\CIT-Voice-Studio\" >nul 2>&1
-copy /y "NOTICE" "dist\CIT-Voice-Studio\" >nul 2>&1
+copy /y "LICENSE" "dist\ZPS-Voice-TTS\" >nul 2>&1
+copy /y "NOTICE" "dist\ZPS-Voice-TTS\" >nul 2>&1
 :: Giay phep cac thu vien di kem (co LGPL cua bo ma MP3) va tuyen bo quyen rieng tu.
-copy /y "THIRD-PARTY-NOTICES.md" "dist\CIT-Voice-Studio\" >nul 2>&1
-copy /y "PRIVACY.md" "dist\CIT-Voice-Studio\" >nul 2>&1
-copy /y "DIEU-KHOAN.md" "dist\CIT-Voice-Studio\" >nul 2>&1
-copy /y "docs\cit-voice-studio.md" "dist\CIT-Voice-Studio\" >nul 2>&1
+copy /y "THIRD-PARTY-NOTICES.md" "dist\ZPS-Voice-TTS\" >nul 2>&1
+copy /y "PRIVACY.md" "dist\ZPS-Voice-TTS\" >nul 2>&1
+copy /y "DIEU-KHOAN.md" "dist\ZPS-Voice-TTS\" >nul 2>&1
+copy /y "docs\zps-voice-tts.md" "dist\ZPS-Voice-TTS\" >nul 2>&1
 
 :: 5. Don dep thu muc build tam thoi
 if exist "build" rmdir /s /q "build"
-if exist "CIT-Voice-Studio.spec" del /f /q "CIT-Voice-Studio.spec"
+if exist "ZPS-Voice-TTS.spec" del /f /q "ZPS-Voice-TTS.spec"
 
 echo.
 echo ================================================================
 echo  [SUCCESS] DONG GOI THANH CONG!
 echo.
 echo  Thu muc ung dung danh cho nguoi dung cuoi:
-echo    ^> dist\CIT-Voice-Studio\
+echo    ^> dist\ZPS-Voice-TTS\
 echo.
 echo  File chay ung dung truc tiep (.exe):
-echo    ^> dist\CIT-Voice-Studio\CIT-Voice-Studio.exe
+echo    ^> dist\ZPS-Voice-TTS\ZPS-Voice-TTS.exe
 echo.
-echo  Ban chi can nen thu muc dist\CIT-Voice-Studio thanh file .zip 
+echo  Ban chi can nen thu muc dist\ZPS-Voice-TTS thanh file .zip 
 echo  va gui cho nguoi dung la ho co the su dung ngay!
 echo ================================================================
 
-:: Tu dong mo thu muc dist\CIT-Voice-Studio de nguoi dung thay ngay
-if not "%1"=="--no-pause" explorer "dist\CIT-Voice-Studio"
+:: Tu dong mo thu muc dist\ZPS-Voice-TTS de nguoi dung thay ngay
+if not "%1"=="--no-pause" explorer "dist\ZPS-Voice-TTS"
 if not "%1"=="--no-pause" pause

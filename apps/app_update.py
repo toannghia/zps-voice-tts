@@ -5,7 +5,7 @@
   cho tới bản kế tiếp; thanh báo nhỏ và nút kiểm tra tay vẫn còn.
 
 - Lúc mở app, giao diện gọi GET /api/app/update. Server hỏi GitHub tối đa một lần
-  mỗi ngày (kết quả lưu ở %LOCALAPPDATA%\\CitVoiceStudio\\update-check.json), chờ tối
+  mỗi ngày (kết quả lưu ở %LOCALAPPDATA%\\ZpsVoiceTts\\update-check.json), chờ tối
   đa 5 giây; mất mạng thì trả `error`, giao diện im lặng.
 - Đây là lần duy nhất app tự kết nối Internet, nên MẶC ĐỊNH TẮT: người dùng tự bật
   trong Cài đặt (PUT /api/app/update-check). Khi tắt, chỉ nút "Kiểm tra cập nhật"
@@ -30,7 +30,7 @@ from apps.app_version import APP_VERSION
 from apps.remote_access import require_this_machine
 from apps.runtime_paths import https_context
 
-RELEASES_REPO = "Cuongyd196/cit-voice-studio"
+RELEASES_REPO = "toannghia/zps-voice-tts"
 RELEASES_PAGE = f"https://github.com/{RELEASES_REPO}/releases/latest"
 LATEST_API = f"https://api.github.com/repos/{RELEASES_REPO}/releases/latest"
 CHECK_INTERVAL_SECONDS = 24 * 3600
@@ -42,11 +42,11 @@ _lock = threading.Lock()
 
 
 def config_path() -> Path:
-    return Path(os.getenv("LOCALAPPDATA") or Path.home()) / "CitVoiceStudio" / "update-check.json"
+    return Path(os.getenv("LOCALAPPDATA") or Path.home()) / "ZpsVoiceTts" / "update-check.json"
 
 
 def parse_version(text: str) -> tuple[int, ...]:
-    """"v1.0.1", "1.0.1", "CIT Voice Studio 1.2" -> (1, 0, 1) / (1, 2, 0). Không có số -> ()."""
+    """"v1.0.1", "1.0.1", "ZPS VOICE TTS 1.2" -> (1, 0, 1) / (1, 2, 0). Không có số -> ()."""
     numbers = [int(n) for n in re.findall(r"\d+", text or "")[:3]]
     return tuple(numbers + [0] * (3 - len(numbers))) if numbers else ()
 
@@ -97,7 +97,7 @@ def fetch_latest() -> dict:
     """{"version", "url", "published_at"} của bản phát hành mới nhất (bỏ qua bản nháp/thử)."""
     request = urllib.request.Request(LATEST_API, headers={
         "Accept": "application/vnd.github+json",
-        "User-Agent": f"CIT-Voice-Studio/{APP_VERSION}",
+        "User-Agent": f"ZPS-Voice-TTS/{APP_VERSION}",
     })
     with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS,
                                 context=https_context()) as response:

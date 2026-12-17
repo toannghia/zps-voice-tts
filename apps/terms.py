@@ -13,7 +13,7 @@ from pathlib import Path
 
 from fastapi import APIRouter
 
-TERMS_VERSION = "1.3"
+TERMS_VERSION = "1.4"
 
 VOICE_RIGHTS_STATEMENT = (
     "Tôi chỉ dùng giọng của mình hoặc giọng đã được chủ giọng cho phép nhân bản bằng AI "
@@ -24,7 +24,7 @@ VOICE_RIGHTS_STATEMENT = (
 
 
 def terms_path() -> Path:
-    return Path(os.getenv("LOCALAPPDATA") or Path.home()) / "CitVoiceStudio" / "terms-accepted.json"
+    return Path(os.getenv("LOCALAPPDATA") or Path.home()) / "ZpsVoiceTts" / "terms-accepted.json"
 
 
 def _terms_file() -> Path:

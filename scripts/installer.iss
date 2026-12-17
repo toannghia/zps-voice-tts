@@ -1,26 +1,26 @@
-﻿; Script dong goi CIT Voice Studio thanh MOT file Setup.exe duy nhat.
+﻿; Script dong goi ZPS VOICE TTS thanh MOT file Setup.exe duy nhat.
 ;
-; Nguon dau vao la thu muc dist\CIT-Voice-Studio\ do build_desktop_exe.bat tao ra.
+; Nguon dau vao la thu muc dist\ZPS-Voice-TTS\ do build_desktop_exe.bat tao ra.
 ; Khong build lai gi ca - chi dong goi.
 ;
 ; Build:  make_installer.bat        (hoac ISCC.exe installer.iss)
-; Ket qua: dist\CIT-Voice-Studio-v<AppVersion>-win-x86_64.exe
+; Ket qua: dist\ZPS-Voice-TTS-v<AppVersion>-win-x86_64.exe
 
-#define AppName        "CIT Voice Studio"
-; Phien ban SAN PHAM CIT Voice Studio - day la so khach nhin thay trong
+#define AppName        "ZPS VOICE TTS"
+; Phien ban SAN PHAM ZPS VOICE TTS - day la so khach nhin thay trong
 ; Add/Remove Programs va phai khop voi so tren GitHub Release.
 ; KHAC voi `version` trong pyproject.toml: cai do la phien ban goi Python
 ; `vieneu`, bam theo engine VieNeu-TTS cua tac gia goc (dang 3.3.0).
 #define AppVersion     "1.0.6"
-#define AppPublisher   "Cuong IT"
-#define AppURL         "https://me.cuongit.net"
-#define AppExeName     "CIT-Voice-Studio.exe"
-#define AppDir         "dist\CIT-Voice-Studio"
+#define AppPublisher   "ZPS - Zero Point Systems"
+#define AppURL         "https://zps.vn"
+#define AppExeName     "ZPS-Voice-TTS.exe"
+#define AppDir         "dist\ZPS-Voice-TTS"
 
 [Setup]
 ; File nay nam trong scripts\: moi duong dan tuong doi ben duoi tinh tu goc repo.
 SourceDir=..
-AppId={{8F2A5C41-9D3E-4B7A-A1C6-3E8D5F0B2764}
+AppId={{74513CD9-B333-476C-A8D1-1A115B8B6504}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
@@ -51,7 +51,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 
 OutputDir=dist
-OutputBaseFilename=CIT-Voice-Studio-v{#AppVersion}-win-x86_64
+OutputBaseFilename=ZPS-Voice-TTS-v{#AppVersion}-win-x86_64
 ; Trang dieu khoan: phai chon "I accept" moi Next duoc (make_installer.bat sinh file).
 LicenseFile=build\DIEU-KHOAN.txt
 SetupIconFile=assets\icons\icon.ico
@@ -177,12 +177,12 @@ vi.UninstallProgram=Gỡ %1
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-; Toan bo thu muc dist\CIT-Voice-Studio, giu nguyen cay thu muc con.
+; Toan bo thu muc dist\ZPS-Voice-TTS, giu nguyen cay thu muc con.
 ; Da bao gom san mo hinh giong noi (models\) va cac DLL VC++ runtime, nen may
 ; khach khong can Internet va khong dinh loi onnxruntime_pybind11_state.
 ; Excludes: file app sinh ra khi chay thu exe trong dist truoc khi dong goi (log,
 ; chan doan, bo GPU tu cai, giong nhan ban) - khong duoc lot vao bo cai.
-Source: "{#AppDir}\*"; DestDir: "{app}"; Excludes: "\cit-voice-studio.log,\chan-doan.txt,\gpu-selftest.txt,\kokoro-selftest.txt,\gpu_venv,\addons,custom_voices_*.json"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#AppDir}\*"; DestDir: "{app}"; Excludes: "\zps-voice-tts.log,\chan-doan.txt,\gpu-selftest.txt,\kokoro-selftest.txt,\gpu_venv,\addons,custom_voices_*.json"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"
@@ -202,7 +202,7 @@ Type: filesandordirs; Name: "{app}\_internal"
 
 [UninstallDelete]
 ; File do app sinh ra luc chay, Inno khong biet nen phai xoa tay.
-Type: files;      Name: "{app}\cit-voice-studio.log"
+Type: files;      Name: "{app}\zps-voice-tts.log"
 Type: files;      Name: "{app}\chan-doan.txt"
 Type: filesandordirs; Name: "{app}\models\hf_cache"
 ; Bo ho tro GPU tu cai (Python goc + torch, vai GB) va file tu kiem tra GPU.

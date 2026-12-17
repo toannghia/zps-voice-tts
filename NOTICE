@@ -1,5 +1,6 @@
-CIT Voice Studio
-Copyright 2026 Cuong IT (https://me.cuongit.net)
+ZPS VOICE TTS
+Copyright 2026 ZPS - Zero Point Systems (https://zps.vn)
+Ten, logo va bieu tuong "ZPS" thuoc ZPS, khong nam trong giay phep Apache-2.0 (muc 6).
 
 Phan mem nay duoc phat trien dua tren VieNeu-TTS.
 
@@ -7,10 +8,10 @@ Phan mem nay duoc phat trien dua tren VieNeu-TTS.
     Copyright 2024-2026 Pham Nguyen Ngoc Bao
     https://github.com/pnnbao97/VieNeu-TTS
 
-Ca hai deu duoc phat hanh theo giay phep Apache License 2.0.
-Xem toan van giay phep trong file LICENSE di kem.
-Ma nguon CIT Voice Studio cong khai tai https://github.com/Cuongyd196/cit-voice-studio
-Ten va bieu tuong "CIT Voice Studio" khong nam trong giay phep Apache-2.0 (muc 6).
+Phat hanh theo giay phep Apache License 2.0. Xem toan van trong file LICENSE di kem.
+
+Thong bao ban quyen giu lai theo Apache-2.0 muc 4(c)-(d) cho mot phan ma nguon:
+    Copyright 2026 Cuong IT
 
 VieNeu-TTS v3 Nano integration:
     src/vieneu/v3nano.py, src/vieneu/_nano_audio.py,
@@ -39,7 +40,7 @@ Kokoro multilingual model (optional, downloaded on demand - not included in the 
     unidic-lite (MIT; UniDic dictionary BSD-3-Clause), jaconv (MIT),
     mojimoji (Apache-2.0), jieba (MIT), pypinyin (MIT), cn2an (MIT), proces (MIT),
     addict (MIT), ordered-set (MIT). None of these packages are distributed with
-    CIT Voice Studio.
+    ZPS VOICE TTS.
     The GPU variant runs the original PyTorch weights hexgrad/Kokoro-82M
     (kokoro-v1_0.pth, Apache-2.0, downloaded on demand) with model code copied
     from hexgrad/kokoro 0.9.4 (Apache-2.0) into apps/_kokoro_torch/, which

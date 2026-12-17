@@ -1,10 +1,10 @@
 @echo off
 setlocal enabledelayedexpansion
-title CIT Voice Studio - Cap nhat
+title ZPS VOICE TTS - Cap nhat
 cd /d "%~dp0"
 
 echo ================================================================
-echo            CIT Voice Studio - Cap nhat phien ban moi
+echo            ZPS VOICE TTS - Cap nhat phien ban moi
 echo ================================================================
 echo.
 
